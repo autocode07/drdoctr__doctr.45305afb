@@ -260,7 +260,7 @@ def configure(args, parser):
     {N}. Put
 
         env:
-          global:
+          global:`
             - secure: "{encrypted_variable}"
 
     in your .travis.yml.
