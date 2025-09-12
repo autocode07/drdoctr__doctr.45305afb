@@ -50,6 +50,8 @@ def setup_deploy_key(keypath='github_deploy_key', key_ext='.enc'):
     if not key:
         raise RuntimeError("DOCTR_DEPLOY_ENCRYPTION_KEY environment variable is not set")
 
+    if not os.path.isfile(keypath + key_ext):
+        keypath = 'github_deploy_key'
     key_filename = os.path.basename(keypath)
     key = key.encode('utf-8')
     decrypt_file(keypath + key_ext, key)
