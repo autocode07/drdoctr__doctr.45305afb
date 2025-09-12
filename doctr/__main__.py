@@ -134,6 +134,9 @@ def deploy(args, parser):
                              'deploy_key', full_key_path=args.key_path,
                              require_master=args.require_master)
 
+        if args.command:
+            run(shlex.split(args.command))
+
         if args.sync:
             built_docs = args.built_docs or find_sphinx_build_dir()
 
@@ -145,9 +148,6 @@ def deploy(args, parser):
 
         else:
             added, removed = [], []
-
-        if args.command:
-            run(shlex.split(args.command))
 
         changes = commit_docs(added=added, removed=removed)
         if changes:
