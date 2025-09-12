@@ -174,7 +174,12 @@ html_theme_options = {
 #html_use_smartypants = True
 
 # Custom sidebar templates, maps document names to template names.
-#html_sidebars = {}
+html_sidebars = {
+    '**': ['globaltoc.html', 'sidebarhelp.html',
+           'searchbox.html'],
+    'index': ['localtoc.html', 'globaltoc.html', 'sidebarhelp.html',
+           'searchbox.html'],
+}
 
 # Additional templates that should be rendered to pages, maps page names to
 # template names.
