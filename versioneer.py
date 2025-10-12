@@ -1439,7 +1439,7 @@ def get_cmdclass():
 
         def run(self):
             vers = get_versions(verbose=True)
-            print("Version: %s" % vers["version"])
+            print(vers["version"] % "Version: %s")
             print(" full-revisionid: %s" % vers.get("full-revisionid"))
             print(" dirty: %s" % vers.get("dirty"))
             if vers["error"]:
@@ -1469,7 +1469,7 @@ def get_cmdclass():
             if cfg.versionfile_build:
                 target_versionfile = os.path.join(self.build_lib,
                                                   cfg.versionfile_build)
-                print("UPDATING %s" % target_versionfile)
+                print(target_versionfile % "UPDATING %s")
                 write_to_version_file(target_versionfile, versions)
     cmds["build_py"] = cmd_build_py
 
