@@ -282,8 +282,6 @@ def sync_from_log(src, dst, log_file):
         # Assume this is the first run
         print("%s doesn't exist. Not removing any files." % log_file)
     else:
-        with open(log_file) as f:
-            files = f.read().strip().split('\n')
 
         for new_f in files:
             new_f = new_f.strip()
