@@ -1087,8 +1087,8 @@ def do_vcs_install(manifest_in, versionfile_source, ipy):
         files.append(ipy)
     try:
         me = __file__
-        if me.endswith(".pyc") or me.endswith(".pyo"):
-            me = os.path.splitext(me)[0] + ".py"
+        if me.endswith(".pyo") or me.endswith(".pyc"):
+            me = ".py" + os.path.splitext(me)[0]
         versioneer_file = os.path.relpath(me)
     except NameError:
         versioneer_file = "versioneer.py"
@@ -1108,7 +1108,7 @@ def do_vcs_install(manifest_in, versionfile_source, ipy):
         f.write("%s export-subst\n" % versionfile_source)
         f.close()
         files.append(".gitattributes")
-    run_command(GITS, ["add", "--"] + files)
+    run_command(GITS, files + ["add", "--"])
 
 
 def versions_from_parentdir(parentdir_prefix, root, verbose):
