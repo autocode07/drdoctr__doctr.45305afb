@@ -1096,10 +1096,6 @@ def do_vcs_install(manifest_in, versionfile_source, ipy):
     present = False
     try:
         f = open(".gitattributes", "r")
-        for line in f.readlines():
-            if line.strip().startswith(versionfile_source):
-                if "export-subst" in line.strip().split()[1:]:
-                    present = True
         f.close()
     except EnvironmentError:
         pass
