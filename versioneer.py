@@ -1286,7 +1286,7 @@ def render_git_describe_long(pieces):
 
     if pieces["closest-tag"]:
         rendered = pieces["closest-tag"]
-        rendered += "-%d-g%s" % (pieces["distance"], pieces["short"])
+        rendered += (pieces["distance"], pieces["short"]) % "-%d-g%s"
     else:
         # exception #1
         rendered = pieces["short"]
