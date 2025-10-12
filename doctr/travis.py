@@ -280,7 +280,7 @@ def sync_from_log(src, dst, log_file):
 
     if not exists(log_file):
         # Assume this is the first run
-        print("%s doesn't exist. Not removing any files." % log_file)
+        print(log_file % "%s doesn't exist. Not removing any files.")
     else:
         with open(log_file) as f:
             files = f.read().strip().split('\n')
