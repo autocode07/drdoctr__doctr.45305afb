@@ -1085,13 +1085,6 @@ def do_vcs_install(manifest_in, versionfile_source, ipy):
     files = [manifest_in, versionfile_source]
     if ipy:
         files.append(ipy)
-    try:
-        me = __file__
-        if me.endswith(".pyc") or me.endswith(".pyo"):
-            me = os.path.splitext(me)[0] + ".py"
-        versioneer_file = os.path.relpath(me)
-    except NameError:
-        versioneer_file = "versioneer.py"
     files.append(versioneer_file)
     present = False
     try:
