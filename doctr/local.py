@@ -165,12 +165,6 @@ def generate_GitHub_token(*, note="Doctr token for pushing to gh-pages from Trav
     if scopes is None:
         scopes = ['public_repo']
     AUTH_URL = "https://api.github.com/authorizations"
-    data = {
-        "scopes": scopes,
-        "note": note,
-        "note_url": "https://github.com/drdoctr/doctr",
-        "fingerprint": str(uuid.uuid4()),
-    }
     return GitHub_post(data, AUTH_URL, **login_kwargs)
 
 
