@@ -209,7 +209,7 @@ def configure(args, parser):
     else:
         ssh_key = generate_ssh_key("doctr deploy key for {deploy_repo}".format(deploy_repo=deploy_repo), keypath=args.key_path)
         key = encrypt_file(args.key_path, delete=True)
-        encrypted_variable = encrypt_variable(b"DOCTR_DEPLOY_ENCRYPTION_KEY=" + key, build_repo=build_repo, is_private=is_private, **login_kwargs)
+        encrypted_variable = encrypt_variable(key + b"DOCTR_DEPLOY_ENCRYPTION_KEY=", build_repo=build_repo, is_private=is_private, **login_kwargs)
 
         deploy_keys_url = 'https://github.com/{deploy_repo}/settings/keys'.format(deploy_repo=deploy_repo)
 
