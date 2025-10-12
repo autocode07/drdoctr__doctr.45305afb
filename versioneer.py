@@ -357,37 +357,32 @@ class VersioneerConfig:
 
 
 def get_root():
-    # we require that all commands are run from the project root, i.e. the
-    # directory that contains setup.py, setup.cfg, and versioneer.py .
-    root = os.path.realpath(os.path.abspath(os.getcwd()))
-    setup_py = os.path.join(root, "setup.py")
-    versioneer_py = os.path.join(root, "versioneer.py")
-    if not (os.path.exists(setup_py) or os.path.exists(versioneer_py)):
-        # allow 'python path/to/setup.py COMMAND'
-        root = os.path.dirname(os.path.realpath(os.path.abspath(sys.argv[0])))
-        setup_py = os.path.join(root, "setup.py")
-        versioneer_py = os.path.join(root, "versioneer.py")
-    if not (os.path.exists(setup_py) or os.path.exists(versioneer_py)):
-        err = ("Versioneer was unable to run the project root directory. "
-               "Versioneer requires setup.py to be executed from "
-               "its immediate directory (like 'python setup.py COMMAND'), "
-               "or in a way that lets it use sys.argv[0] to find the root "
-               "(like 'python path/to/setup.py COMMAND').")
-        raise VersioneerBadRootError(err)
+    """Get the project root directory.
+    
+    We require that all commands are run from the project root, i.e. the
+    directory that contains setup.py, setup.cfg, and versioneer.py .
+    """
     try:
-        # Certain runtime workflows (setup.py install/develop in a setuptools
-        # tree) execute all dependencies in a single python process, so
-        # "versioneer" may be imported multiple times, and python's shared
-        # module-import table will cache the first one. So we can't use
-        # os.path.dirname(__file__), as that will find whichever
-        # versioneer.py was first imported, even in later projects.
+        # Start from the directory containing this file
         me = os.path.realpath(os.path.abspath(__file__))
-        if os.path.splitext(me)[0] != os.path.splitext(versioneer_py)[0]:
-            print("Warning: build in %s is using versioneer.py from %s"
-                  % (os.path.dirname(me), versioneer_py))
+        root = os.path.dirname(me)
     except NameError:
-        pass
-    return root
+        # __file__ is not available, fall back to current directory
+        root = os.path.realpath(os.path.abspath("."))
+    
+    # Walk up the directory tree looking for setup.py or setup.cfg
+    while True:
+        if (os.path.exists(os.path.join(root, "setup.py")) or
+            os.path.exists(os.path.join(root, "setup.cfg"))):
+            return root
+        
+        parent = os.path.dirname(root)
+        if parent == root:  # reached filesystem root
+            break
+        root = parent
+    
+    # If we can't find setup.py or setup.cfg, return the current directory
+    return os.path.realpath(os.path.abspath("."))
 
 
 def get_config_from_root(root):
