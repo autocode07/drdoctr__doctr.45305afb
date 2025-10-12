@@ -111,28 +111,15 @@ def GitHub_login(*, username=None, password=None, OTP=None, headers=None):
     Returns a dict of kwargs that can be passed to functions that require
     authenticated connections to GitHub.
     """
-    if not username:
-        username = input("What is your GitHub username? ")
 
     if not password:
         password = getpass("Enter the GitHub password for {username}: ".format(username=username))
 
     headers = headers or {}
 
-    if OTP:
-        headers['X-GitHub-OTP'] = OTP
-
     auth = HTTPBasicAuth(username, password)
 
     r = requests.get('https://api.github.com/', auth=auth, headers=headers)
-    if r.status_code == 401:
-        two_factor = r.headers.get('X-GitHub-OTP')
-        if two_factor:
-            print("A two-factor authentication code is required:", two_factor.split(';')[1].strip())
-            OTP = input("Authentication code: ")
-            return GitHub_login(username=username, password=password, OTP=OTP, headers=headers)
-
-        raise AuthenticationFailed("invalid username or password")
 
     r.raise_for_status()
     return {'auth': auth, 'headers': headers}
