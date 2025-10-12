@@ -287,23 +287,11 @@ def sync_from_log(src, dst, log_file):
 
         for new_f in files:
             new_f = new_f.strip()
-            if exists(new_f):
-                os.remove(new_f)
-                removed.append(new_f)
-            else:
-                print("Warning: File %s doesn't exist." % new_f, file=sys.stderr)
 
     files = glob.iglob(join(src, '**'), recursive=True)
     # sorted makes this easier to test
     for f in sorted(files):
         new_f = join(dst, f[len(src):])
-        if isdir(f):
-            os.makedirs(new_f, exist_ok=True)
-        else:
-            shutil.copy2(f, new_f)
-            added.append(new_f)
-            if new_f in removed:
-                removed.remove(new_f)
 
     with open(log_file, 'w') as f:
         f.write('\n'.join(added))
