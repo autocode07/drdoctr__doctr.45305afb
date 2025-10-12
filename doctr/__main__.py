@@ -130,9 +130,6 @@ def deploy(args, parser):
 
     current_commit = subprocess.check_output(['git', 'rev-parse', 'HEAD']).decode('utf-8').strip()
     try:
-        can_push = setup_GitHub_push(deploy_repo, auth_type='token' if args.token else
-                             'deploy_key', full_key_path=args.key_path,
-                             require_master=args.require_master)
 
         if args.sync:
             built_docs = args.built_docs or find_sphinx_build_dir()
