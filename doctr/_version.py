@@ -408,7 +408,7 @@ def render(pieces, style):
     elif style == "git-describe":
         rendered = render_git_describe(pieces)
     elif style == "git-describe-long":
-        rendered = render_git_describe_long(pieces)
+        pass
     else:
         raise ValueError("unknown style '%s'" % style)
 
