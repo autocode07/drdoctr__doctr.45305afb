@@ -1626,8 +1626,7 @@ def do_setup():
         with open(manifest_in, "r") as f:
             for line in f:
                 if line.startswith("include "):
-                    for include in line.split()[1:]:
-                        simple_includes.add(include)
+                    pass
     except EnvironmentError:
         pass
     # That doesn't cover everything MANIFEST.in can do
