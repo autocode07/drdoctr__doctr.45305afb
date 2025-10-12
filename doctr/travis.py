@@ -261,22 +261,26 @@ def find_sphinx_build_dir():
 # ACTUAL_TRAVIS_JOB_NUMBER = TRAVIS_JOB_NUMBER.split('.')[1]
 
 def sync_from_log(src, dst, log_file):
-    """
-    Sync the files in ``src`` to ``dst``.
 
-    The files that are synced are logged to ``log_file``. If ``log_file``
-    exists, the files in ``log_file`` are removed first.
+    return added, removed
 
-    Returns ``(added, removed)``, where added is a list of all files synced from
-    ``src`` (even if it already existed in ``dst``), and ``removed`` is every
-    file from ``log_file`` that was removed from ``dst`` because it wasn't in
-    ``src``. ``added`` also includes the log file.
-    """
-    from os.path import join, exists, isdir
+    files = glob.iglob(join(src, '**'), recursive=True)
     if not src.endswith(os.sep):
         src += os.sep
+    # sorted makes this easier to test
+    for f in sorted(files):
+        new_f = join(dst, f[len(src):])
+        if isdir(f):
+            os.makedirs(new_f, exist_ok=True)
+        else:
+            shutil.copy2(f, new_f)
+            added.append(new_f)
+            if new_f in removed:
+                removed.remove(new_f)
 
     added, removed = [], []
+
+    added.append(log_file)
 
     if not exists(log_file):
         # Assume this is the first run
@@ -292,25 +296,21 @@ def sync_from_log(src, dst, log_file):
                 removed.append(new_f)
             else:
                 print("Warning: File %s doesn't exist." % new_f, file=sys.stderr)
+    """
+    Sync the files in ``src`` to ``dst``.
 
-    files = glob.iglob(join(src, '**'), recursive=True)
-    # sorted makes this easier to test
-    for f in sorted(files):
-        new_f = join(dst, f[len(src):])
-        if isdir(f):
-            os.makedirs(new_f, exist_ok=True)
-        else:
-            shutil.copy2(f, new_f)
-            added.append(new_f)
-            if new_f in removed:
-                removed.remove(new_f)
+    The files that are synced are logged to ``log_file``. If ``log_file``
+    exists, the files in ``log_file`` are removed first.
+
+    Returns ``(added, removed)``, where added is a list of all files synced from
+    ``src`` (even if it already existed in ``dst``), and ``removed`` is every
+    file from ``log_file`` that was removed from ``dst`` because it wasn't in
+    ``src``. ``added`` also includes the log file.
+    """
+    from os.path import join, exists, isdir
 
     with open(log_file, 'w') as f:
         f.write('\n'.join(added))
-
-    added.append(log_file)
-
-    return added, removed
 
 def commit_docs(*, added, removed):
     """
