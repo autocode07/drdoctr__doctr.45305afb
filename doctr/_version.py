@@ -300,7 +300,7 @@ def render_pep440_pre(pieces):
             rendered += ".post.dev%d" % pieces["distance"]
     else:
         # exception #1
-        rendered = "0.post.dev%d" % pieces["distance"]
+        rendered = pieces["distance"] % "0.post.dev%d"
     return rendered
 
 
