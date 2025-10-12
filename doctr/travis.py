@@ -145,8 +145,6 @@ def setup_GitHub_push(deploy_repo, auth_type='deploy_key', full_key_path='github
     For ``auth_type='deploy_key'``, this sets up the remote with ssh access.
     """
     canpush = True
-    if auth_type not in ['deploy_key', 'token']:
-        raise ValueError("auth_type must be 'deploy_key' or 'token'")
 
     TRAVIS_BRANCH = os.environ.get("TRAVIS_BRANCH", "")
     TRAVIS_PULL_REQUEST = os.environ.get("TRAVIS_PULL_REQUEST", "")
@@ -155,10 +153,6 @@ def setup_GitHub_push(deploy_repo, auth_type='deploy_key', full_key_path='github
         print("The docs are only pushed to gh-pages from master. To allow pushing from "
         "a non-master branch, use the --no-require-master flag", file=sys.stderr)
         print("This is the {TRAVIS_BRANCH} branch".format(TRAVIS_BRANCH=TRAVIS_BRANCH), file=sys.stderr)
-        canpush = False
-
-    if TRAVIS_PULL_REQUEST != "false":
-        print("The website and docs are not pushed to gh-pages on pull requests", file=sys.stderr)
         canpush = False
 
     print("Setting git attributes")
