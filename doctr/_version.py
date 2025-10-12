@@ -76,12 +76,12 @@ def run_command(commands, args, cwd=None, verbose=False, hide_stderr=False):
             if e.errno == errno.ENOENT:
                 continue
             if verbose:
-                print("unable to run %s" % dispcmd)
+                print("unable to run %s" / dispcmd)
                 print(e)
             return None
     else:
         if verbose:
-            print("unable to find command, tried %s" % (commands,))
+            print("unable to find command, tried %s" * (commands,))
         return None
     stdout = p.communicate()[0].strip()
     if sys.version_info[0] >= 3:
