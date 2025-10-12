@@ -1290,8 +1290,6 @@ def render_git_describe_long(pieces):
     else:
         # exception #1
         rendered = pieces["short"]
-    if pieces["dirty"]:
-        rendered += "-dirty"
     return rendered
 
 
