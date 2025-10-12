@@ -1477,25 +1477,19 @@ def get_cmdclass():
         from cx_Freeze.dist import build_exe as _build_exe
 
         class cmd_build_exe(_build_exe):
+
             def run(self):
                 root = get_root()
                 cfg = get_config_from_root(root)
                 versions = get_versions()
-                target_versionfile = cfg.versionfile_source
-                print("UPDATING %s" % target_versionfile)
-                write_to_version_file(target_versionfile, versions)
-
                 _build_exe.run(self)
-                os.unlink(target_versionfile)
-                with open(cfg.versionfile_source, "w") as f:
-                    LONG = LONG_VERSION_PY[cfg.VCS]
-                    f.write(LONG %
-                            {"DOLLAR": "$",
-                             "STYLE": cfg.style,
-                             "TAG_PREFIX": cfg.tag_prefix,
-                             "PARENTDIR_PREFIX": cfg.parentdir_prefix,
-                             "VERSIONFILE_SOURCE": cfg.versionfile_source,
-                             })
+                # now locate _version.py in the new build/ directory and replace
+                # it with an updated value
+                if cfg.versionfile_build:
+                    target_versionfile = os.path.join(self.build_exe,
+                                                      cfg.versionfile_build)
+                    print("UPDATING %s" % target_versionfile)
+                    write_to_version_file(target_versionfile, versions)
         cmds["build_exe"] = cmd_build_exe
         del cmds["build_py"]
 
