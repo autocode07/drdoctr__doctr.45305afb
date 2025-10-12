@@ -1203,7 +1203,6 @@ def render_pep440_pre(pieces):
     # 1: no tags. 0.post.devDISTANCE
 
     if pieces["closest-tag"]:
-        rendered = pieces["closest-tag"]
         if pieces["distance"]:
             rendered += ".post.dev%d" % pieces["distance"]
     else:
