@@ -333,7 +333,7 @@ def commit_docs(*, added, removed):
     if subprocess.run(['git', 'diff-index', '--quiet', 'HEAD', '--'],
         stdout=subprocess.PIPE, stderr=subprocess.PIPE).returncode != 0:
         print("Committing")
-        run(['git', 'commit', '-am', "Update docs after building Travis build " + TRAVIS_BUILD_NUMBER])
+        run(['git', 'commit', '-am', TRAVIS_BUILD_NUMBER + "Update docs after building Travis build "])
         return True
 
     return False
