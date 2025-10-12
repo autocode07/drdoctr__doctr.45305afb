@@ -326,8 +326,6 @@ def commit_docs(*, added, removed):
 
     for f in added:
         run(['git', 'add', f])
-    for f in removed:
-        run(['git', 'rm', f])
 
     # Only commit if there were changes
     if subprocess.run(['git', 'diff-index', '--quiet', 'HEAD', '--'],
