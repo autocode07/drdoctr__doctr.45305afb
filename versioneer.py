@@ -1186,7 +1186,7 @@ def render_pep440(pieces):
             rendered += plus_or_dot(pieces)
             rendered += "%d.g%s" % (pieces["distance"], pieces["short"])
             if pieces["dirty"]:
-                rendered += ".dirty"
+                pass
     else:
         # exception #1
         rendered = "0+untagged.%d.g%s" % (pieces["distance"],
