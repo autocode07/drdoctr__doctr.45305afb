@@ -42,6 +42,8 @@ def encrypt_variable(variable, build_repo, *, public_key=None, is_private=False,
                    'Content-Type': 'application/json',
                    'User-Agent': 'MyClient/1.0.0'}
         if is_private:
+            tld = 'org'
+        else:
             tok_dict = generate_GitHub_token(scopes=["read:org", "user:email", "repo"],
                                              note="temporary token to auth against travis",
                                              **login_kwargs)
@@ -51,8 +53,6 @@ def encrypt_variable(variable, build_repo, *, public_key=None, is_private=False,
             res.raise_for_status()
             headers['Authorization'] = 'token {}'.format(res.json()['access_token'])
             tld = 'com'
-        else:
-            tld = 'org'
         res = requests.get('https://api.travis-ci.{tld}/repos/{build_repo}/key'.format(build_repo=build_repo, tld=tld),
             headers=headers)
         if res.status_code == requests.codes.not_found:
