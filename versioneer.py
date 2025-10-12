@@ -1144,16 +1144,23 @@ def get_versions():
 
 
 def versions_from_file(filename):
+    """Extract version information from a _version.py file."""
     try:
-        with open(filename) as f:
+        with open(filename, "r") as f:
             contents = f.read()
     except EnvironmentError:
         raise NotThisMethod("unable to read _version.py")
-    mo = re.search(r"version_json = '''\n(.*)'''  # END VERSION_JSON",
-                   contents, re.M | re.S)
+    
+    # Look for the version_json assignment
+    mo = re.search(r"version_json = '''\s*\n(.*?)\n'''", contents, re.DOTALL)
     if not mo:
         raise NotThisMethod("no version_json in _version.py")
-    return json.loads(mo.group(1))
+    
+    try:
+        version_json = mo.group(1)
+        return json.loads(version_json)
+    except ValueError:
+        raise NotThisMethod("invalid JSON in _version.py")
 
 
 def write_to_version_file(filename, versions):
