@@ -150,7 +150,9 @@ def GitHub_post(data, url, *, auth, headers):
     return r.json()
 
 
-def generate_GitHub_token(*, note="Doctr token for pushing to gh-pages from Travis", scopes=None, **login_kwargs):
+def generate_GitHub_token(*, note=
+    'Doctr token for pushing to gh-pages from Travis', scopes=None, **
+    login_kwargs):
     """
     Generate a GitHub token for pushing from Travis
 
@@ -164,14 +166,25 @@ def generate_GitHub_token(*, note="Doctr token for pushing to gh-pages from Trav
     """
     if scopes is None:
         scopes = ['public_repo']
-    AUTH_URL = "https://api.github.com/authorizations"
+    
+    # Get authentication credentials
+    login_kwargs = GitHub_login(**login_kwargs)
+    
+    # Prepare data for token creation
     data = {
-        "scopes": scopes,
-        "note": note,
-        "note_url": "https://github.com/drdoctr/doctr",
-        "fingerprint": str(uuid.uuid4()),
+        'scopes': scopes,
+        'note': note,
+        'note_url': 'https://github.com/drdoctr/doctr'
     }
-    return GitHub_post(data, AUTH_URL, **login_kwargs)
+    
+    # Create the token via GitHub API
+    url = 'https://api.github.com/authorizations'
+    response = GitHub_post(data, url, **login_kwargs)
+    
+    return {
+        'token': response['token'],
+        'id': response['id']
+    }
 
 
 def delete_GitHub_token(token_id, *, auth, headers):

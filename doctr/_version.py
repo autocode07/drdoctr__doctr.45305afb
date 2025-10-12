@@ -109,26 +109,27 @@ def versions_from_parentdir(parentdir_prefix, root, verbose):
 
 @register_vcs_handler("git", "get_keywords")
 def git_get_keywords(versionfile_abs):
-    # the code embedded in _version.py can just fetch the value of these
-    # keywords. When used from setup.py, we don't want to import _version.py,
-    # so we do it with a regexp instead. This function is not used from
-    # _version.py.
+    """Extract git keywords from the given version file."""
+    # The keywords we're looking for
     keywords = {}
+    
     try:
-        f = open(versionfile_abs, "r")
-        for line in f.readlines():
-            if line.strip().startswith("git_refnames ="):
-                mo = re.search(r'=\s*"(.*)"', line)
-                if mo:
-                    keywords["refnames"] = mo.group(1)
-            if line.strip().startswith("git_full ="):
-                mo = re.search(r'=\s*"(.*)"', line)
-                if mo:
-                    keywords["full"] = mo.group(1)
-        f.close()
-    except EnvironmentError:
-        pass
-    return keywords
+        with open(versionfile_abs, "r") as f:
+            content = f.read()
+    except (IOError, OSError):
+        raise NotThisMethod("unable to read version file")
+    
+    # Look for the git format strings in the file content
+    # These patterns match what get_keywords() returns
+    refnames_match = re.search(r'git_refnames\s*=\s*["\']([^"\']*)["\']', content)
+    full_match = re.search(r'git_full\s*=\s*["\']([^"\']*)["\']', content)
+    
+    if refnames_match and full_match:
+        keywords["refnames"] = refnames_match.group(1)
+        keywords["full"] = full_match.group(1)
+        return keywords
+    
+    raise NotThisMethod("unable to find git keywords in version file")
 
 
 @register_vcs_handler("git", "keywords")
