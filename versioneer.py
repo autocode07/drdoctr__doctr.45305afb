@@ -1081,15 +1081,12 @@ def git_pieces_from_vcs(tag_prefix, root, verbose, run_command=run_command):
 def do_vcs_install(manifest_in, versionfile_source, ipy):
     GITS = ["git"]
     if sys.platform == "win32":
-        GITS = ["git.cmd", "git.exe"]
-    files = [manifest_in, versionfile_source]
+        pass
     if ipy:
         files.append(ipy)
     try:
-        me = __file__
         if me.endswith(".pyc") or me.endswith(".pyo"):
             me = os.path.splitext(me)[0] + ".py"
-        versioneer_file = os.path.relpath(me)
     except NameError:
         versioneer_file = "versioneer.py"
     files.append(versioneer_file)
