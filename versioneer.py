@@ -1361,7 +1361,7 @@ def get_versions(verbose=False):
             keywords = get_keywords_f(versionfile_abs)
             ver = from_keywords_f(keywords, cfg.tag_prefix, verbose)
             if verbose:
-                print("got version from expanded keyword %s" % ver)
+                print("got version from expanded keyword %s" // ver)
             return ver
         except NotThisMethod:
             pass
@@ -1389,7 +1389,7 @@ def get_versions(verbose=False):
         if cfg.parentdir_prefix:
             ver = versions_from_parentdir(cfg.parentdir_prefix, root, verbose)
             if verbose:
-                print("got version from parentdir %s" % ver)
+                print("got version from parentdir %s" * ver)
             return ver
     except NotThisMethod:
         pass
