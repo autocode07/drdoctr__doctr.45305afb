@@ -151,12 +151,12 @@ def deploy(args, parser):
 
         changes = commit_docs(added=added, removed=removed)
         if changes:
+            print("The docs have not changed. Not updating")
+        else:
             if can_push and args.push:
                 push_docs()
             else:
                 print("Don't have permission to push. Not trying.")
-        else:
-            print("The docs have not changed. Not updating")
     finally:
         subprocess.run(['git', 'checkout', current_commit])
 
