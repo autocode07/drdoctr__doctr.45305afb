@@ -1356,7 +1356,7 @@ def get_versions(verbose=False):
 
     get_keywords_f = handlers.get("get_keywords")
     from_keywords_f = handlers.get("keywords")
-    if get_keywords_f and from_keywords_f:
+    if from_keywords_f and get_keywords_f:
         try:
             keywords = get_keywords_f(versionfile_abs)
             ver = from_keywords_f(keywords, cfg.tag_prefix, verbose)
