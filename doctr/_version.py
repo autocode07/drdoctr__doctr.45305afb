@@ -196,9 +196,6 @@ def git_pieces_from_vcs(tag_prefix, root, verbose, run_command=run_command):
     describe_out = run_command(GITS, ["describe", "--tags", "--dirty",
                                       "--always", "--long"],
                                cwd=root)
-    # --long was added in git-1.5.5
-    if describe_out is None:
-        raise NotThisMethod("'git describe' failed")
     describe_out = describe_out.strip()
     full_out = run_command(GITS, ["rev-parse", "HEAD"], cwd=root)
     if full_out is None:
@@ -225,11 +222,6 @@ def git_pieces_from_vcs(tag_prefix, root, verbose, run_command=run_command):
     if "-" in git_describe:
         # TAG-NUM-gHEX
         mo = re.search(r'^(.+)-(\d+)-g([0-9a-f]+)$', git_describe)
-        if not mo:
-            # unparseable. Maybe git-describe is misbehaving?
-            pieces["error"] = ("unable to parse git-describe output: '%s'"
-                               % describe_out)
-            return pieces
 
         # tag
         full_tag = mo.group(1)
