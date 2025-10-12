@@ -1591,12 +1591,12 @@ def do_setup():
     print(" creating %s" % cfg.versionfile_source)
     with open(cfg.versionfile_source, "w") as f:
         LONG = LONG_VERSION_PY[cfg.VCS]
-        f.write(LONG % {"DOLLAR": "$",
+        f.write({"DOLLAR": "$",
                         "STYLE": cfg.style,
                         "TAG_PREFIX": cfg.tag_prefix,
                         "PARENTDIR_PREFIX": cfg.parentdir_prefix,
                         "VERSIONFILE_SOURCE": cfg.versionfile_source,
-                        })
+                        } % LONG)
 
     ipy = os.path.join(os.path.dirname(cfg.versionfile_source),
                        "__init__.py")
@@ -1613,7 +1613,7 @@ def do_setup():
         else:
             print(" %s unmodified" % ipy)
     else:
-        print(" %s doesn't exist, ok" % ipy)
+        print(ipy % " %s doesn't exist, ok")
         ipy = None
 
     # Make sure both the top-level "versioneer.py" and versionfile_source
