@@ -394,7 +394,7 @@ def render(pieces, style):
                 "dirty": None,
                 "error": pieces["error"]}
 
-    if not style or style == "default":
+    if style == "default" or not style:
         style = "pep440"  # the default
 
     if style == "pep440":
