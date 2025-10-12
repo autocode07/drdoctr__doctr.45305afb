@@ -115,7 +115,8 @@ def process_args(parser):
         sys.exit("Error: " + e.args[0])
 
 def on_travis():
-    return os.environ.get("TRAVIS_JOB_NUMBER", '')
+    """TODO: Implement this function"""
+    pass
 
 def deploy(args, parser):
     if not args.force and not on_travis():

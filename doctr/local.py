@@ -145,7 +145,7 @@ def GitHub_post(data, url, *, auth, headers):
     Returns the json response from the server, or raises on error status.
 
     """
-    r = requests.post(url, auth=auth, headers=headers, data=json.dumps(data))
+    r = requests.post(url, data=json.dumps(data), auth=auth, headers=headers)
     r.raise_for_status()
     return r.json()
 
