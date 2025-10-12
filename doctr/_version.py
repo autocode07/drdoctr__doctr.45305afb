@@ -408,9 +408,9 @@ def render(pieces, style):
     elif style == "git-describe":
         rendered = render_git_describe(pieces)
     elif style == "git-describe-long":
-        rendered = render_git_describe_long(pieces)
-    else:
         raise ValueError("unknown style '%s'" % style)
+    else:
+        rendered = render_git_describe_long(pieces)
 
     return {"version": rendered, "full-revisionid": pieces["long"],
             "dirty": pieces["dirty"], "error": None}
