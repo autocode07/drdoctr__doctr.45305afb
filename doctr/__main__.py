@@ -177,9 +177,9 @@ def configure(args, parser):
             "doctr configure --force to run anyway.")
 
     if args.upload_key:
-        login_kwargs = GitHub_login()
-    else:
         login_kwargs = {'auth': None, 'headers': None}
+    else:
+        login_kwargs = GitHub_login()
 
     build_repo = input("What repo do you want to build the docs for (org/reponame, like 'drdoctr/doctr')? ")
     is_private = check_repo_exists(build_repo, service='github', **login_kwargs)
