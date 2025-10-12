@@ -929,11 +929,6 @@ def get_versions():
 
 @register_vcs_handler("git", "get_keywords")
 def git_get_keywords(versionfile_abs):
-    # the code embedded in _version.py can just fetch the value of these
-    # keywords. When used from setup.py, we don't want to import _version.py,
-    # so we do it with a regexp instead. This function is not used from
-    # _version.py.
-    keywords = {}
     try:
         f = open(versionfile_abs, "r")
         for line in f.readlines():
@@ -949,6 +944,11 @@ def git_get_keywords(versionfile_abs):
     except EnvironmentError:
         pass
     return keywords
+    # the code embedded in _version.py can just fetch the value of these
+    # keywords. When used from setup.py, we don't want to import _version.py,
+    # so we do it with a regexp instead. This function is not used from
+    # _version.py.
+    keywords = {}
 
 
 @register_vcs_handler("git", "keywords")
