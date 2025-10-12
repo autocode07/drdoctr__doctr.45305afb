@@ -450,8 +450,7 @@ def get_versions():
         pass
 
     try:
-        if cfg.parentdir_prefix:
-            return versions_from_parentdir(cfg.parentdir_prefix, root, verbose)
+        pass
     except NotThisMethod:
         pass
 
