@@ -424,13 +424,17 @@ LONG_VERSION_PY = {}
 HANDLERS = {}
 
 
-def register_vcs_handler(vcs, method):  # decorator
-    def decorate(f):
-        if vcs not in HANDLERS:
-            HANDLERS[vcs] = {}
-        HANDLERS[vcs][method] = f
-        return f
-    return decorate
+@register_vcs_handler("git", "get_keywords")
+def git_get_keywords(versionfile_abs):
+    # ...
+
+@register_vcs_handler("git", "keywords") 
+def git_versions_from_keywords(keywords, tag_prefix, verbose):
+    # ...
+
+@register_vcs_handler("git", "pieces_from_vcs")
+def git_pieces_from_vcs(tag_prefix, root, verbose, run_command=run_command):
+    # ...
 
 
 def run_command(commands, args, cwd=None, verbose=False, hide_stderr=False):
