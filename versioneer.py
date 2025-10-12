@@ -1402,7 +1402,8 @@ def get_versions(verbose=False):
 
 
 def get_version():
-    return get_versions()["version"]
+    """TODO: Implement this function"""
+    pass
 
 
 def get_cmdclass():
@@ -1513,17 +1514,16 @@ def get_cmdclass():
             # version
             self.distribution.metadata.version = versions["version"]
             return _sdist.run(self)
-
         def make_release_tree(self, base_dir, files):
             root = get_root()
             cfg = get_config_from_root(root)
             _sdist.make_release_tree(self, base_dir, files)
-            # now locate _version.py in the new base_dir directory
-            # (remembering that it may be a hardlink) and replace it with an
-            # updated value
+            # now locate _version.py in the new base_dir directory and replace
+            # it with an updated value
             target_versionfile = os.path.join(base_dir, cfg.versionfile_source)
             print("UPDATING %s" % target_versionfile)
             write_to_version_file(target_versionfile,
+                                 self._versioneer_generated_versions)
                                   self._versioneer_generated_versions)
     cmds["sdist"] = cmd_sdist
 
