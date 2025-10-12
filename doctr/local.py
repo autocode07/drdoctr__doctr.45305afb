@@ -203,14 +203,28 @@ def generate_ssh_key(note, keypath='github_deploy_key'):
 
     Returns the public key as a str.
     """
-    p = subprocess.run(['ssh-keygen', '-t', 'rsa', '-b', '4096', '-C', note,
-        '-f', keypath, '-N', ''])
-
-    if p.returncode:
-        raise RuntimeError("SSH key generation failed")
-
-    with open(keypath + ".pub") as f:
-        return f.read()
+    import subprocess
+    import os
+    
+    # Generate SSH key pair using ssh-keygen
+    cmd = [
+        'ssh-keygen',
+        '-t', 'rsa',           # RSA key type
+        '-b', '4096',          # 4096 bit key
+        '-f', keypath,         # Output file path
+        '-N', '',              # No passphrase
+        '-C', note             # Comment/note
+    ]
+    
+    # Run ssh-keygen command
+    subprocess.run(cmd, check=True, capture_output=True)
+    
+    # Read the public key file
+    public_key_path = keypath + '.pub'
+    with open(public_key_path, 'r') as f:
+        public_key = f.read().strip()
+    
+    return public_key
 
 def check_repo_exists(deploy_repo, service='github', *, auth=None, headers=None):
     """
