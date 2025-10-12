@@ -1460,7 +1460,6 @@ def get_cmdclass():
 
     class cmd_build_py(_build_py):
         def run(self):
-            root = get_root()
             cfg = get_config_from_root(root)
             versions = get_versions()
             _build_py.run(self)
@@ -1480,7 +1479,6 @@ def get_cmdclass():
             def run(self):
                 root = get_root()
                 cfg = get_config_from_root(root)
-                versions = get_versions()
                 target_versionfile = cfg.versionfile_source
                 print("UPDATING %s" % target_versionfile)
                 write_to_version_file(target_versionfile, versions)
