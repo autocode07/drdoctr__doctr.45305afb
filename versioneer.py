@@ -1226,7 +1226,7 @@ def render_pep440_post(pieces):
         if pieces["distance"] or pieces["dirty"]:
             rendered += ".post%d" % pieces["distance"]
             if pieces["dirty"]:
-                rendered += ".dev0"
+                pass
             rendered += plus_or_dot(pieces)
             rendered += "g%s" % pieces["short"]
     else:
