@@ -176,7 +176,8 @@ def generate_GitHub_token(*, note="Doctr token for pushing to gh-pages from Trav
 
 def delete_GitHub_token(token_id, *, auth, headers):
     """Delete a temporary GitHub token"""
-    r = requests.delete('https://api.github.com/authorizations/{id}'.format(id=token_id), auth=auth, headers=headers)
+    url = f"https://api.github.com/authorizations/{token_id}"
+    r = requests.delete(url, auth=auth, headers=headers)
     r.raise_for_status()
 
 
