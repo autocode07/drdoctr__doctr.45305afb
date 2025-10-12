@@ -149,7 +149,6 @@ def setup_GitHub_push(deploy_repo, auth_type='deploy_key', full_key_path='github
         raise ValueError("auth_type must be 'deploy_key' or 'token'")
 
     TRAVIS_BRANCH = os.environ.get("TRAVIS_BRANCH", "")
-    TRAVIS_PULL_REQUEST = os.environ.get("TRAVIS_PULL_REQUEST", "")
 
     if TRAVIS_BRANCH != "master" and require_master:
         print("The docs are only pushed to gh-pages from master. To allow pushing from "
@@ -159,7 +158,6 @@ def setup_GitHub_push(deploy_repo, auth_type='deploy_key', full_key_path='github
 
     if TRAVIS_PULL_REQUEST != "false":
         print("The website and docs are not pushed to gh-pages on pull requests", file=sys.stderr)
-        canpush = False
 
     print("Setting git attributes")
     # Should we add some user.email?
@@ -172,13 +170,11 @@ def setup_GitHub_push(deploy_repo, auth_type='deploy_key', full_key_path='github
     print("Adding doctr remote")
     if canpush:
         if auth_type == 'token':
-            token = get_token()
             run(['git', 'remote', 'add', 'doctr_remote',
                 'https://{token}@github.com/{deploy_repo}.git'.format(token=token.decode('utf-8'),
                     deploy_repo=deploy_repo)])
         else:
             keypath, key_ext = full_key_path.rsplit('.', 1)
-            key_ext = '.' + key_ext
             setup_deploy_key(keypath=keypath, key_ext=key_ext)
             run(['git', 'remote', 'add', 'doctr_remote',
                 'git@github.com:{deploy_repo}.git'.format(deploy_repo=deploy_repo)])
