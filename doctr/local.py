@@ -111,31 +111,45 @@ def GitHub_login(*, username=None, password=None, OTP=None, headers=None):
     Returns a dict of kwargs that can be passed to functions that require
     authenticated connections to GitHub.
     """
-    if not username:
-        username = input("What is your GitHub username? ")
-
-    if not password:
-        password = getpass("Enter the GitHub password for {username}: ".format(username=username))
-
-    headers = headers or {}
-
-    if OTP:
-        headers['X-GitHub-OTP'] = OTP
-
+    if username is None:
+        username = input("GitHub username: ")
+    
+    if password is None:
+        password = getpass("GitHub password: ")
+    
     auth = HTTPBasicAuth(username, password)
-
-    r = requests.get('https://api.github.com/', auth=auth, headers=headers)
-    if r.status_code == 401:
-        two_factor = r.headers.get('X-GitHub-OTP')
-        if two_factor:
-            print("A two-factor authentication code is required:", two_factor.split(';')[1].strip())
-            OTP = input("Authentication code: ")
-            return GitHub_login(username=username, password=password, OTP=OTP, headers=headers)
-
-        raise AuthenticationFailed("invalid username or password")
-
-    r.raise_for_status()
-    return {'auth': auth, 'headers': headers}
+    
+    if headers is None:
+        headers = {'User-Agent': 'doctr'}
+    
+    # Test authentication by making a request to GitHub API
+    test_url = "https://api.github.com/user"
+    
+    # First try without OTP
+    r = requests.get(test_url, auth=auth, headers=headers)
+    
+    # Check if 2FA is required
+    if r.status_code == 401 and 'X-GitHub-OTP' in r.headers:
+        if OTP is None:
+            OTP = input("GitHub OTP (2-factor authentication code): ")
+        
+        # Add OTP to headers
+        headers_with_otp = headers.copy()
+        headers_with_otp['X-GitHub-OTP'] = OTP
+        
+        # Test again with OTP
+        r = requests.get(test_url, auth=auth, headers=headers_with_otp)
+        
+        if r.status_code == 200:
+            return {'auth': auth, 'headers': headers_with_otp}
+        else:
+            raise AuthenticationFailed("GitHub authentication failed with OTP")
+    
+    elif r.status_code == 200:
+        return {'auth': auth, 'headers': headers}
+    
+    else:
+        raise AuthenticationFailed("GitHub authentication failed")
 
 
 def GitHub_post(data, url, *, auth, headers):
