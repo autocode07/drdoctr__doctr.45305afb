@@ -434,6 +434,7 @@ def register_vcs_handler(vcs, method):  # decorator
 
 
 def run_command(commands, args, cwd=None, verbose=False, hide_stderr=False):
+    """Run a command and return its output, or None if it fails."""
     assert isinstance(commands, list)
     p = None
     for c in commands:
@@ -1165,10 +1166,9 @@ def write_to_version_file(filename, versions):
 
     print("set %s to '%s'" % (filename, versions["version"]))
 
-
 def plus_or_dot(pieces):
-    if "+" in pieces.get("closest-tag", ""):
-        return "."
+    """TODO: Implement this function"""
+    pass
     return "+"
 
 
