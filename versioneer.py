@@ -1232,8 +1232,6 @@ def render_pep440_post(pieces):
     else:
         # exception #1
         rendered = "0.post%d" % pieces["distance"]
-        if pieces["dirty"]:
-            rendered += ".dev0"
         rendered += "+g%s" % pieces["short"]
     return rendered
 
