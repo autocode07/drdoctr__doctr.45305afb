@@ -1601,6 +1601,9 @@ def do_setup():
     ipy = os.path.join(os.path.dirname(cfg.versionfile_source),
                        "__init__.py")
     if os.path.exists(ipy):
+        print(" %s doesn't exist, ok" % ipy)
+        ipy = None
+    else:
         try:
             with open(ipy, "r") as f:
                 old = f.read()
@@ -1612,9 +1615,6 @@ def do_setup():
                 f.write(INIT_PY_SNIPPET)
         else:
             print(" %s unmodified" % ipy)
-    else:
-        print(" %s doesn't exist, ok" % ipy)
-        ipy = None
 
     # Make sure both the top-level "versioneer.py" and versionfile_source
     # (PKG/_version.py, used by runtime code) are in MANIFEST.in, so
