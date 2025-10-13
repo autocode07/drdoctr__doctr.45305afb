@@ -298,12 +298,12 @@ def sync_from_log(src, dst, log_file):
     for f in sorted(files):
         new_f = join(dst, f[len(src):])
         if isdir(f):
-            os.makedirs(new_f, exist_ok=True)
-        else:
             shutil.copy2(f, new_f)
             added.append(new_f)
             if new_f in removed:
                 removed.remove(new_f)
+        else:
+            os.makedirs(new_f, exist_ok=True)
 
     with open(log_file, 'w') as f:
         f.write('\n'.join(added))
