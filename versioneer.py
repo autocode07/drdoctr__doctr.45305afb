@@ -1079,36 +1079,44 @@ def git_pieces_from_vcs(tag_prefix, root, verbose, run_command=run_command):
 
 
 def do_vcs_install(manifest_in, versionfile_source, ipy):
-    GITS = ["git"]
-    if sys.platform == "win32":
-        GITS = ["git.cmd", "git.exe"]
-    files = [manifest_in, versionfile_source]
-    if ipy:
-        files.append(ipy)
+    """Git-specific installation logic to setup .gitattributes for keyword expansion."""
+    root = get_root()
     try:
-        me = __file__
-        if me.endswith(".pyc") or me.endswith(".pyo"):
-            me = os.path.splitext(me)[0] + ".py"
-        versioneer_file = os.path.relpath(me)
-    except NameError:
-        versioneer_file = "versioneer.py"
-    files.append(versioneer_file)
-    present = False
+        cfg = get_config_from_root(root)
+    except (EnvironmentError, configparser.NoSectionError, configparser.NoOptionError):
+        return
+    
+    if cfg.VCS != "git":
+        return
+        
+    # For git, we need to modify .gitattributes to mark _version.py for
+    # export-time keyword substitution
+    gitattributes_path = os.path.join(root, ".gitattributes")
+    
+    # The line we want to add/ensure exists
+    versionfile_line = "%s export-subst" % versionfile_source
+    
+    # Read existing .gitattributes if it exists
+    existing_lines = []
     try:
-        f = open(".gitattributes", "r")
-        for line in f.readlines():
-            if line.strip().startswith(versionfile_source):
-                if "export-subst" in line.strip().split()[1:]:
-                    present = True
-        f.close()
+        with open(gitattributes_path, "r") as f:
+            existing_lines = [line.rstrip() for line in f.readlines()]
     except EnvironmentError:
         pass
-    if not present:
-        f = open(".gitattributes", "a+")
-        f.write("%s export-subst\n" % versionfile_source)
-        f.close()
-        files.append(".gitattributes")
-    run_command(GITS, ["add", "--"] + files)
+    
+    # Check if our line already exists
+    found = False
+    for line in existing_lines:
+        if versionfile_source in line and "export-subst" in line:
+            found = True
+            break
+    
+    if not found:
+        print(" appending '%s' to .gitattributes" % versionfile_line)
+        with open(gitattributes_path, "a") as f:
+            f.write("%s\n" % versionfile_line)
+    else:
+        print(" %s already has export-subst in .gitattributes" % versionfile_source)
 
 
 def versions_from_parentdir(parentdir_prefix, root, verbose):
