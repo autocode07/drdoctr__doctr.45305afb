@@ -151,7 +151,7 @@ def setup_GitHub_push(deploy_repo, auth_type='deploy_key', full_key_path='github
     TRAVIS_BRANCH = os.environ.get("TRAVIS_BRANCH", "")
     TRAVIS_PULL_REQUEST = os.environ.get("TRAVIS_PULL_REQUEST", "")
 
-    if TRAVIS_BRANCH != "master" and require_master:
+    if require_master and TRAVIS_BRANCH != "master":
         print("The docs are only pushed to gh-pages from master. To allow pushing from "
         "a non-master branch, use the --no-require-master flag", file=sys.stderr)
         print("This is the {TRAVIS_BRANCH} branch".format(TRAVIS_BRANCH=TRAVIS_BRANCH), file=sys.stderr)
@@ -195,7 +195,7 @@ def setup_GitHub_push(deploy_repo, auth_type='deploy_key', full_key_path='github
     new_gh_pages = create_gh_pages()
     print("Checking out gh-pages")
     local_gh_pages_exists = 'gh-pages' in subprocess.check_output(['git', 'branch']).decode('utf-8').split()
-    if new_gh_pages or local_gh_pages_exists:
+    if local_gh_pages_exists or new_gh_pages:
         run(['git', 'checkout', 'gh-pages'])
     else:
         run(['git', 'checkout', '-b', 'gh-pages', '--track', 'doctr_remote/gh-pages'])
