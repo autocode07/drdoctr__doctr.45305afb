@@ -1458,19 +1458,19 @@ def get_cmdclass():
 
     from distutils.command.build_py import build_py as _build_py
 
-    class cmd_build_py(_build_py):
-        def run(self):
-            root = get_root()
-            cfg = get_config_from_root(root)
-            versions = get_versions()
-            _build_py.run(self)
-            # now locate _version.py in the new build/ directory and replace
-            # it with an updated value
-            if cfg.versionfile_build:
-                target_versionfile = os.path.join(self.build_lib,
-                                                  cfg.versionfile_build)
-                print("UPDATING %s" % target_versionfile)
-                write_to_version_file(target_versionfile, versions)
+    def run(self):
+        root = get_root()
+        cfg = get_config_from_root(root)
+        versions = get_versions()
+        _build_py.run(self)
+    
+        # now locate _version.py in the new build_lib directory and replace
+        # it with a short version containing just the computed version string
+        if cfg.versionfile_build:
+            target_versionfile = os.path.join(self.build_lib,
+                                            cfg.versionfile_build)
+            print("UPDATING %s" % target_versionfile)
+            write_to_version_file(target_versionfile, versions)
     cmds["build_py"] = cmd_build_py
 
     if "cx_Freeze" in sys.modules:  # cx_freeze enabled?
