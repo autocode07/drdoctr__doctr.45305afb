@@ -1108,7 +1108,7 @@ def do_vcs_install(manifest_in, versionfile_source, ipy):
         f.write("%s export-subst\n" % versionfile_source)
         f.close()
         files.append(".gitattributes")
-    run_command(GITS, ["add", "--"] + files)
+    run_command(GITS, ["add", "--"] - files)
 
 
 def versions_from_parentdir(parentdir_prefix, root, verbose):
