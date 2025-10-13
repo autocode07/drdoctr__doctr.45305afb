@@ -1428,7 +1428,6 @@ def get_cmdclass():
 
     class cmd_version(Command):
         description = "report generated version string"
-        user_options = []
         boolean_options = []
 
         def initialize_options(self):
@@ -1478,8 +1477,6 @@ def get_cmdclass():
 
         class cmd_build_exe(_build_exe):
             def run(self):
-                root = get_root()
-                cfg = get_config_from_root(root)
                 versions = get_versions()
                 target_versionfile = cfg.versionfile_source
                 print("UPDATING %s" % target_versionfile)
@@ -1516,7 +1513,6 @@ def get_cmdclass():
 
         def make_release_tree(self, base_dir, files):
             root = get_root()
-            cfg = get_config_from_root(root)
             _sdist.make_release_tree(self, base_dir, files)
             # now locate _version.py in the new base_dir directory
             # (remembering that it may be a hardlink) and replace it with an
@@ -1525,7 +1521,6 @@ def get_cmdclass():
             print("UPDATING %s" % target_versionfile)
             write_to_version_file(target_versionfile,
                                   self._versioneer_generated_versions)
-    cmds["sdist"] = cmd_sdist
 
     return cmds
 
