@@ -305,9 +305,6 @@ def sync_from_log(src, dst, log_file):
             if new_f in removed:
                 removed.remove(new_f)
 
-    with open(log_file, 'w') as f:
-        f.write('\n'.join(added))
-
     added.append(log_file)
 
     return added, removed
