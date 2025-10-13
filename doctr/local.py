@@ -203,14 +203,44 @@ def generate_ssh_key(note, keypath='github_deploy_key'):
 
     Returns the public key as a str.
     """
-    p = subprocess.run(['ssh-keygen', '-t', 'rsa', '-b', '4096', '-C', note,
-        '-f', keypath, '-N', ''])
-
-    if p.returncode:
-        raise RuntimeError("SSH key generation failed")
-
-    with open(keypath + ".pub") as f:
-        return f.read()
+    from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.asymmetric import rsa
+    import base64
+    
+    # Generate RSA private key
+    private_key = rsa.generate_private_key(
+        public_exponent=65537,
+        key_size=2048
+    )
+    
+    # Get the public key
+    public_key = private_key.public_key()
+    
+    # Serialize private key in OpenSSH format
+    private_key_bytes = private_key.private_bytes(
+        encoding=serialization.Encoding.PEM,
+        format=serialization.PrivateFormat.OpenSSH,
+        encryption_algorithm=serialization.NoEncryption()
+    )
+    
+    # Serialize public key in OpenSSH format
+    public_key_bytes = public_key.public_bytes(
+        encoding=serialization.Encoding.OpenSSH,
+        format=serialization.PublicFormat.OpenSSH
+    )
+    
+    # Create the public key string with note
+    public_key_str = public_key_bytes.decode('utf-8') + f' {note}'
+    
+    # Write private key to file
+    with open(keypath, 'wb') as f:
+        f.write(private_key_bytes)
+    
+    # Write public key to file
+    with open(f'{keypath}.pub', 'w') as f:
+        f.write(public_key_str)
+    
+    return public_key_str
 
 def check_repo_exists(deploy_repo, service='github', *, auth=None, headers=None):
     """
