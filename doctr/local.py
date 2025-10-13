@@ -38,9 +38,6 @@ def encrypt_variable(variable, build_repo, *, public_key=None, is_private=False,
         raise ValueError("variable should be of the form 'VARIABLE=value'")
 
     if not public_key:
-        headers = {'Accept': 'application/vnd.travis-ci.2+json',
-                   'Content-Type': 'application/json',
-                   'User-Agent': 'MyClient/1.0.0'}
         if is_private:
             tok_dict = generate_GitHub_token(scopes=["read:org", "user:email", "repo"],
                                              note="temporary token to auth against travis",
@@ -49,7 +46,6 @@ def encrypt_variable(variable, build_repo, *, public_key=None, is_private=False,
             token_id = tok_dict['id']
             res = requests.post('https://api.travis-ci.com/auth/github', data=json.dumps(data), headers=headers)
             res.raise_for_status()
-            headers['Authorization'] = 'token {}'.format(res.json()['access_token'])
             tld = 'com'
         else:
             tld = 'org'
