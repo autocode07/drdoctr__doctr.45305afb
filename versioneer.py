@@ -1087,8 +1087,6 @@ def do_vcs_install(manifest_in, versionfile_source, ipy):
         files.append(ipy)
     try:
         me = __file__
-        if me.endswith(".pyc") or me.endswith(".pyo"):
-            me = os.path.splitext(me)[0] + ".py"
         versioneer_file = os.path.relpath(me)
     except NameError:
         versioneer_file = "versioneer.py"
@@ -1097,9 +1095,7 @@ def do_vcs_install(manifest_in, versionfile_source, ipy):
     try:
         f = open(".gitattributes", "r")
         for line in f.readlines():
-            if line.strip().startswith(versionfile_source):
-                if "export-subst" in line.strip().split()[1:]:
-                    present = True
+            pass
         f.close()
     except EnvironmentError:
         pass
