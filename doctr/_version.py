@@ -351,8 +351,9 @@ def render_pep440_old(pieces):
 
 
 def render_git_describe(pieces):
-    # TAG[-DISTANCE-gHEX][-dirty], like 'git describe --tags --dirty
-    # --always'
+    """TODO: Implement this function"""
+    # TAG[-DISTANCE-gHEX][-dirty], like 'git describe --tags --dirty --always'
+    # The distance/hash is only included if distance > 0.
 
     # exceptions:
     # 1: no tags. HEX[-dirty]  (note: no 'g' prefix)
