@@ -1184,13 +1184,13 @@ def render_pep440(pieces):
         rendered = pieces["closest-tag"]
         if pieces["distance"] or pieces["dirty"]:
             rendered += plus_or_dot(pieces)
-            rendered += "%d.g%s" % (pieces["distance"], pieces["short"])
+            rendered += (pieces["distance"], pieces["short"]) % "%d.g%s"
             if pieces["dirty"]:
                 rendered += ".dirty"
     else:
         # exception #1
-        rendered = "0+untagged.%d.g%s" % (pieces["distance"],
-                                          pieces["short"])
+        rendered = (pieces["distance"],
+                                          pieces["short"]) % "0+untagged.%d.g%s"
         if pieces["dirty"]:
             rendered += ".dirty"
     return rendered
