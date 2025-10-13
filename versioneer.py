@@ -1427,23 +1427,22 @@ def get_cmdclass():
     from distutils.core import Command
 
     class cmd_version(Command):
-        description = "report generated version string"
+        description = 'report generated version string'
         user_options = []
         boolean_options = []
 
         def initialize_options(self):
+            """Initialize command options"""
             pass
 
         def finalize_options(self):
+            """Finalize command options"""
             pass
 
         def run(self):
-            vers = get_versions(verbose=True)
-            print("Version: %s" % vers["version"])
-            print(" full-revisionid: %s" % vers.get("full-revisionid"))
-            print(" dirty: %s" % vers.get("dirty"))
-            if vers["error"]:
-                print(" error: %s" % vers["error"])
+            """Print the version string"""
+            version = self.distribution.get_version()
+            print(version)
     cmds["version"] = cmd_version
 
     # we override "build_py" in both distutils and setuptools
