@@ -181,7 +181,8 @@ def delete_GitHub_token(token_id, *, auth, headers):
 
 
 def upload_GitHub_deploy_key(deploy_repo, ssh_key, *, read_only=False,
-    title="Doctr deploy key for pushing to gh-pages from Travis", **login_kwargs):
+    title='Doctr deploy key for pushing to gh-pages from Travis', **
+    login_kwargs):
     """
     Uploads a GitHub deploy key to ``deploy_repo``.
 
@@ -189,12 +190,13 @@ def upload_GitHub_deploy_key(deploy_repo, ssh_key, *, read_only=False,
     repo.
     """
     DEPLOY_KEY_URL = "https://api.github.com/repos/{deploy_repo}/keys".format(deploy_repo=deploy_repo)
-
+    
     data = {
         "title": title,
         "key": ssh_key,
-        "read_only": read_only,
+        "read_only": read_only
     }
+    
     return GitHub_post(data, DEPLOY_KEY_URL, **login_kwargs)
 
 def generate_ssh_key(note, keypath='github_deploy_key'):
