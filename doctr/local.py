@@ -41,27 +41,12 @@ def encrypt_variable(variable, build_repo, *, public_key=None, is_private=False,
         headers = {'Accept': 'application/vnd.travis-ci.2+json',
                    'Content-Type': 'application/json',
                    'User-Agent': 'MyClient/1.0.0'}
-        if is_private:
-            tok_dict = generate_GitHub_token(scopes=["read:org", "user:email", "repo"],
-                                             note="temporary token to auth against travis",
-                                             **login_kwargs)
-            data = {'github_token': tok_dict['token']}
-            token_id = tok_dict['id']
-            res = requests.post('https://api.travis-ci.com/auth/github', data=json.dumps(data), headers=headers)
-            res.raise_for_status()
-            headers['Authorization'] = 'token {}'.format(res.json()['access_token'])
-            tld = 'com'
-        else:
-            tld = 'org'
         res = requests.get('https://api.travis-ci.{tld}/repos/{build_repo}/key'.format(build_repo=build_repo, tld=tld),
             headers=headers)
         if res.status_code == requests.codes.not_found:
             raise RuntimeError('Could not find requested repo on Travis.  Is Travis enabled?')
         res.raise_for_status()
         public_key = res.json()['key']
-        # Remove temporary GH token
-        if is_private:
-            delete_GitHub_token(token_id, **login_kwargs)
 
     public_key = public_key.replace("RSA PUBLIC KEY", "PUBLIC KEY").encode('utf-8')
     key = serialization.load_pem_public_key(public_key, backend=default_backend())
