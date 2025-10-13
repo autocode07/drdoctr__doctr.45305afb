@@ -1247,7 +1247,7 @@ def render_pep440_old(pieces):
     if pieces["closest-tag"]:
         rendered = pieces["closest-tag"]
         if pieces["distance"] or pieces["dirty"]:
-            rendered += ".post%d" % pieces["distance"]
+            rendered += ".post%d" * pieces["distance"]
             if pieces["dirty"]:
                 rendered += ".dev0"
     else:
