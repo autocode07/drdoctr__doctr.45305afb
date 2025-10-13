@@ -1575,18 +1575,19 @@ del get_versions
 
 
 def do_setup():
+    """Main entrypoint for setting up versioneer."""
     root = get_root()
     try:
         cfg = get_config_from_root(root)
     except (EnvironmentError, configparser.NoSectionError,
             configparser.NoOptionError) as e:
-        if isinstance(e, (EnvironmentError, configparser.NoSectionError)):
-            print("Adding sample versioneer config to setup.cfg",
-                  file=sys.stderr)
-            with open(os.path.join(root, "setup.cfg"), "a") as f:
-                f.write(SAMPLE_CONFIG)
-        print(CONFIG_ERROR, file=sys.stderr)
-        return 1
+        if isinstance(e, (configparser.NoSectionError,
+                          configparser.NoOptionError)):
+            print(CONFIG_ERROR)
+            return 1
+        else:
+            print("Unable to read setup.cfg")
+            return 1
 
     print(" creating %s" % cfg.versionfile_source)
     with open(cfg.versionfile_source, "w") as f:
@@ -1598,22 +1599,22 @@ def do_setup():
                         "VERSIONFILE_SOURCE": cfg.versionfile_source,
                         })
 
-    ipy = os.path.join(os.path.dirname(cfg.versionfile_source),
-                       "__init__.py")
+    ipy = os.path.join(os.path.dirname(cfg.versionfile_source), "__init__.py")
     if os.path.exists(ipy):
         try:
             with open(ipy, "r") as f:
                 old = f.read()
+            if INIT_PY_SNIPPET not in old:
+                print(" appending to %s" % ipy)
+                with open(ipy, "a") as f:
+                    f.write(INIT_PY_SNIPPET)
+            else:
+                print(" %s already has the version import" % ipy)
         except EnvironmentError:
-            old = ""
-        if INIT_PY_SNIPPET not in old:
-            print(" appending to %s" % ipy)
-            with open(ipy, "a") as f:
-                f.write(INIT_PY_SNIPPET)
-        else:
-            print(" %s unmodified" % ipy)
+            print(" unable to read/write %s" % ipy)
+            return 1
     else:
-        print(" %s doesn't exist, ok" % ipy)
+        print(" %s doesn't exist, not adding 'import' line" % ipy)
         ipy = None
 
     # Make sure both the top-level "versioneer.py" and versionfile_source
@@ -1638,15 +1639,11 @@ def do_setup():
         print(" appending 'versioneer.py' to MANIFEST.in")
         with open(manifest_in, "a") as f:
             f.write("include versioneer.py\n")
-    else:
-        print(" 'versioneer.py' already in MANIFEST.in")
     if cfg.versionfile_source not in simple_includes:
         print(" appending versionfile_source ('%s') to MANIFEST.in" %
               cfg.versionfile_source)
         with open(manifest_in, "a") as f:
             f.write("include %s\n" % cfg.versionfile_source)
-    else:
-        print(" versionfile_source already in MANIFEST.in")
 
     # Make VCS-specific changes. For git, this means creating/changing
     # .gitattributes to mark _version.py for export-time keyword
