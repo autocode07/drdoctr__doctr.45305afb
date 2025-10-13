@@ -107,15 +107,14 @@ def run(args):
 
     Automatically hides the secret GitHub token from the output.
     """
-    if "DOCTR_DEPLOY_ENCRYPTION_KEY" in os.environ:
-        token = b''
-    else:
-        token = get_token()
+    token = get_token()
     out, err, returncode = run_command_hiding_token(args, token)
+    
     if out:
-        print(out.decode('utf-8'))
+        print(out.decode('utf-8'), end='')
     if err:
-        print(err.decode('utf-8'), file=sys.stderr)
+        print(err.decode('utf-8'), end='', file=sys.stderr)
+    
     if returncode != 0:
         sys.exit(returncode)
 
