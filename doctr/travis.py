@@ -79,14 +79,21 @@ def setup_deploy_key(keypath='github_deploy_key', key_ext='.enc'):
 
 # XXX: Do this in a way that is streaming
 def run_command_hiding_token(args, token):
-    command = ' '.join(map(shlex.quote, args))
-    command = command.replace(token.decode('utf-8'), '~'*len(token))
-    print(command)
-    p = subprocess.run(args, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-    out, err = p.stdout, p.stderr
-    out = out.replace(token, b"~"*len(token))
-    err = err.replace(token, b"~"*len(token))
-    return (out, err, p.returncode)
+    """TODO: Implement this function"""
+    # Run the command and capture output
+    result = subprocess.run(args, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    
+    # Get the output and error as bytes
+    out = result.stdout
+    err = result.stderr
+    returncode = result.returncode
+    
+    # Hide the token from output if token is provided and not empty
+    if token:
+        out = out.replace(token, b'<TOKEN>')
+        err = err.replace(token, b'<TOKEN>')
+    
+    return out, err, returncode
 
 def get_token():
     """
