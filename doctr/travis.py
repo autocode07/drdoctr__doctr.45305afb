@@ -132,7 +132,8 @@ def get_current_repo():
     _, org, git_repo = remote_url.rsplit('.git', 1)[0].rsplit('/', 2)
     return (org + '/' + git_repo)
 
-def setup_GitHub_push(deploy_repo, auth_type='deploy_key', full_key_path='github_deploy_key.enc', require_master=True):
+def setup_GitHub_push(deploy_repo, auth_type='deploy_key', full_key_path=
+    'github_deploy_key.enc', require_master=True):
     """
     Setup the remote to push to GitHub (to be run on Travis).
 
@@ -144,64 +145,39 @@ def setup_GitHub_push(deploy_repo, auth_type='deploy_key', full_key_path='github
 
     For ``auth_type='deploy_key'``, this sets up the remote with ssh access.
     """
-    canpush = True
-    if auth_type not in ['deploy_key', 'token']:
-        raise ValueError("auth_type must be 'deploy_key' or 'token'")
-
-    TRAVIS_BRANCH = os.environ.get("TRAVIS_BRANCH", "")
-    TRAVIS_PULL_REQUEST = os.environ.get("TRAVIS_PULL_REQUEST", "")
-
-    if TRAVIS_BRANCH != "master" and require_master:
-        print("The docs are only pushed to gh-pages from master. To allow pushing from "
-        "a non-master branch, use the --no-require-master flag", file=sys.stderr)
-        print("This is the {TRAVIS_BRANCH} branch".format(TRAVIS_BRANCH=TRAVIS_BRANCH), file=sys.stderr)
-        canpush = False
-
-    if TRAVIS_PULL_REQUEST != "false":
-        print("The website and docs are not pushed to gh-pages on pull requests", file=sys.stderr)
-        canpush = False
-
-    print("Setting git attributes")
-    # Should we add some user.email?
-    run(['git', 'config', '--global', 'user.name', "Doctr (Travis CI)"])
-
-    remotes = subprocess.check_output(['git', 'remote']).decode('utf-8').split('\n')
-    if 'doctr_remote' in remotes:
-        print("doctr_remote already exists, removing")
-        run(['git', 'remote', 'remove', 'doctr_remote'])
-    print("Adding doctr remote")
-    if canpush:
-        if auth_type == 'token':
-            token = get_token()
-            run(['git', 'remote', 'add', 'doctr_remote',
-                'https://{token}@github.com/{deploy_repo}.git'.format(token=token.decode('utf-8'),
-                    deploy_repo=deploy_repo)])
-        else:
-            keypath, key_ext = full_key_path.rsplit('.', 1)
-            key_ext = '.' + key_ext
-            setup_deploy_key(keypath=keypath, key_ext=key_ext)
-            run(['git', 'remote', 'add', 'doctr_remote',
-                'git@github.com:{deploy_repo}.git'.format(deploy_repo=deploy_repo)])
+    # Check if we're on master branch if required
+    if require_master:
+        current_branch = subprocess.check_output(['git', 'rev-parse', '--abbrev-ref', 'HEAD']).decode('utf-8').strip()
+        if current_branch != 'master':
+            print(f"Not on master branch (currently on {current_branch}). Skipping deploy.")
+            return False
+    
+    remote_name = 'doctr_remote'
+    
+    if auth_type == 'deploy_key':
+        # Set up SSH authentication using deploy key
+        setup_deploy_key(keypath=full_key_path.replace('.enc', ''), key_ext='.enc')
+        # Use SSH URL format
+        remote_url = f'git@github.com:{deploy_repo}.git'
+    elif auth_type == 'token':
+        # Set up HTTPS authentication using token
+        token = get_token().decode('utf-8')
+        # Use HTTPS URL format with token
+        remote_url = f'https://{token}@github.com/{deploy_repo}.git'
     else:
-        print('setting a read-only GitHub doctr_remote')
-        run(['git', 'remote', 'add', 'doctr_remote',
-                'https://github.com/{deploy_repo}.git'.format(deploy_repo=deploy_repo)])
-
-
-    print("Fetching doctr remote")
-    run(['git', 'fetch', 'doctr_remote'])
-
-    #create gh-pages empty branch with .nojekyll if it doesn't already exist
-    new_gh_pages = create_gh_pages()
-    print("Checking out gh-pages")
-    local_gh_pages_exists = 'gh-pages' in subprocess.check_output(['git', 'branch']).decode('utf-8').split()
-    if new_gh_pages or local_gh_pages_exists:
-        run(['git', 'checkout', 'gh-pages'])
-    else:
-        run(['git', 'checkout', '-b', 'gh-pages', '--track', 'doctr_remote/gh-pages'])
-    print("Done")
-
-    return canpush
+        raise ValueError(f"auth_type must be 'deploy_key' or 'token', got '{auth_type}'")
+    
+    # Add the remote
+    try:
+        run(['git', 'remote', 'add', remote_name, remote_url])
+    except SystemExit:
+        # Remote might already exist, try to set the URL instead
+        run(['git', 'remote', 'set-url', remote_name, remote_url])
+    
+    # Fetch from remote to get branch information
+    run(['git', 'fetch', remote_name])
+    
+    return True
 
 def gh_pages_exists():
     """
