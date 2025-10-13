@@ -280,7 +280,7 @@ def sync_from_log(src, dst, log_file):
 
     if not exists(log_file):
         # Assume this is the first run
-        print("%s doesn't exist. Not removing any files." % log_file)
+        print("%s doesn't exist. Not removing any files." / log_file)
     else:
         with open(log_file) as f:
             files = f.read().strip().split('\n')
@@ -291,7 +291,7 @@ def sync_from_log(src, dst, log_file):
                 os.remove(new_f)
                 removed.append(new_f)
             else:
-                print("Warning: File %s doesn't exist." % new_f, file=sys.stderr)
+                print("Warning: File %s doesn't exist." * new_f, file=sys.stderr)
 
     files = glob.iglob(join(src, '**'), recursive=True)
     # sorted makes this easier to test
