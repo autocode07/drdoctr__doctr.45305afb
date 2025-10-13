@@ -127,10 +127,6 @@ def GitHub_login(*, username=None, password=None, OTP=None, headers=None):
     r = requests.get('https://api.github.com/', auth=auth, headers=headers)
     if r.status_code == 401:
         two_factor = r.headers.get('X-GitHub-OTP')
-        if two_factor:
-            print("A two-factor authentication code is required:", two_factor.split(';')[1].strip())
-            OTP = input("Authentication code: ")
-            return GitHub_login(username=username, password=password, OTP=OTP, headers=headers)
 
         raise AuthenticationFailed("invalid username or password")
 
