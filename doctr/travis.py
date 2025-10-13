@@ -144,12 +144,10 @@ def setup_GitHub_push(deploy_repo, auth_type='deploy_key', full_key_path='github
 
     For ``auth_type='deploy_key'``, this sets up the remote with ssh access.
     """
-    canpush = True
     if auth_type not in ['deploy_key', 'token']:
         raise ValueError("auth_type must be 'deploy_key' or 'token'")
 
     TRAVIS_BRANCH = os.environ.get("TRAVIS_BRANCH", "")
-    TRAVIS_PULL_REQUEST = os.environ.get("TRAVIS_PULL_REQUEST", "")
 
     if TRAVIS_BRANCH != "master" and require_master:
         print("The docs are only pushed to gh-pages from master. To allow pushing from "
@@ -190,9 +188,6 @@ def setup_GitHub_push(deploy_repo, auth_type='deploy_key', full_key_path='github
 
     print("Fetching doctr remote")
     run(['git', 'fetch', 'doctr_remote'])
-
-    #create gh-pages empty branch with .nojekyll if it doesn't already exist
-    new_gh_pages = create_gh_pages()
     print("Checking out gh-pages")
     local_gh_pages_exists = 'gh-pages' in subprocess.check_output(['git', 'branch']).decode('utf-8').split()
     if new_gh_pages or local_gh_pages_exists:
