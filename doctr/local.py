@@ -181,21 +181,55 @@ def delete_GitHub_token(token_id, *, auth, headers):
 
 
 def upload_GitHub_deploy_key(deploy_repo, ssh_key, *, read_only=False,
-    title="Doctr deploy key for pushing to gh-pages from Travis", **login_kwargs):
+    title='Doctr deploy key for pushing to gh-pages from Travis', **
+    login_kwargs):
     """
     Uploads a GitHub deploy key to ``deploy_repo``.
 
     If ``read_only=True``, the deploy_key will not be able to write to the
     repo.
     """
-    DEPLOY_KEY_URL = "https://api.github.com/repos/{deploy_repo}/keys".format(deploy_repo=deploy_repo)
-
-    data = {
-        "title": title,
-        "key": ssh_key,
-        "read_only": read_only,
+    import requests
+    import json
+    
+    # Extract GitHub authentication info from login_kwargs
+    token = login_kwargs.get('token')
+    username = login_kwargs.get('username')
+    password = login_kwargs.get('password')
+    
+    # Set up authentication headers
+    headers = {
+        'Accept': 'application/vnd.github.v3+json',
+        'User-Agent': 'doctr'
     }
-    return GitHub_post(data, DEPLOY_KEY_URL, **login_kwargs)
+    
+    if token:
+        headers['Authorization'] = f'token {token}'
+    
+    # Prepare the API endpoint URL
+    api_url = f'https://api.github.com/repos/{deploy_repo}/keys'
+    
+    # Prepare the payload
+    payload = {
+        'title': title,
+        'key': ssh_key,
+        'read_only': read_only
+    }
+    
+    # Make the API request
+    if token:
+        response = requests.post(api_url, headers=headers, data=json.dumps(payload))
+    elif username and password:
+        response = requests.post(api_url, headers=headers, data=json.dumps(payload),
+                               auth=(username, password))
+    else:
+        raise ValueError("GitHub authentication required. Provide either 'token' or 'username' and 'password' in login_kwargs.")
+    
+    # Check if the request was successful
+    if response.status_code == 201:
+        return response.json()
+    else:
+        response.raise_for_status()
 
 def generate_ssh_key(note, keypath='github_deploy_key'):
     """
