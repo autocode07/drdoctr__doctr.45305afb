@@ -111,31 +111,45 @@ def GitHub_login(*, username=None, password=None, OTP=None, headers=None):
     Returns a dict of kwargs that can be passed to functions that require
     authenticated connections to GitHub.
     """
-    if not username:
-        username = input("What is your GitHub username? ")
-
-    if not password:
-        password = getpass("Enter the GitHub password for {username}: ".format(username=username))
-
-    headers = headers or {}
-
+    import getpass
+    import base64
+    
+    # Get username if not provided
+    if username is None:
+        username = input("GitHub username: ")
+    
+    # Get password if not provided
+    if password is None:
+        password = getpass.getpass("GitHub password: ")
+    
+    # Get OTP if not provided and needed for 2FA
+    if OTP is None:
+        otp_input = input("GitHub OTP (leave blank if not using 2FA): ")
+        if otp_input.strip():
+            OTP = otp_input.strip()
+    
+    # Create basic auth header
+    credentials = f"{username}:{password}"
+    encoded_credentials = base64.b64encode(credentials.encode()).decode()
+    
+    # Initialize headers if not provided
+    if headers is None:
+        headers = {}
+    
+    # Add authorization header
+    auth_headers = headers.copy()
+    auth_headers['Authorization'] = f'Basic {encoded_credentials}'
+    
+    # Add OTP header if provided
     if OTP:
-        headers['X-GitHub-OTP'] = OTP
-
-    auth = HTTPBasicAuth(username, password)
-
-    r = requests.get('https://api.github.com/', auth=auth, headers=headers)
-    if r.status_code == 401:
-        two_factor = r.headers.get('X-GitHub-OTP')
-        if two_factor:
-            print("A two-factor authentication code is required:", two_factor.split(';')[1].strip())
-            OTP = input("Authentication code: ")
-            return GitHub_login(username=username, password=password, OTP=OTP, headers=headers)
-
-        raise AuthenticationFailed("invalid username or password")
-
-    r.raise_for_status()
-    return {'auth': auth, 'headers': headers}
+        auth_headers['X-GitHub-OTP'] = OTP
+    
+    # Return authentication kwargs
+    return {
+        'headers': auth_headers,
+        'username': username,
+        'password': password
+    }
 
 
 def GitHub_post(data, url, *, auth, headers):
