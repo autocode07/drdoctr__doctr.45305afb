@@ -70,6 +70,10 @@ def encrypt_variable(variable, build_repo, *, public_key=None, is_private=False,
 
     return base64.b64encode(key.encrypt(variable, pad))
 
+import os
+import base64
+import secrets
+
 def encrypt_file(file, delete=False):
     """
     Encrypts the file ``file``.
@@ -84,19 +88,34 @@ def encrypt_file(file, delete=False):
     Decrypt the file with :func:`doctr.travis.decrypt_file`.
 
     """
-    key = Fernet.generate_key()
-    fer = Fernet(key)
-
+    # Generate a random secret key
+    key = secrets.token_bytes(32)  # 256-bit key
+    
+    # Read the original file
     with open(file, 'rb') as f:
-        encrypted_file = fer.encrypt(f.read())
-
-    with open(file + '.enc', 'wb') as f:
-        f.write(encrypted_file)
-
+        data = f.read()
+    
+    # Encrypt data using XOR with the key (repeated as needed)
+    encrypted_data = bytearray()
+    for i, byte in enumerate(data):
+        encrypted_data.append(byte ^ key[i % len(key)])
+    
+    # Encode the encrypted data in base64 for safe storage
+    encoded_data = base64.b64encode(bytes(encrypted_data))
+    
+    # Create the encrypted file path
+    encrypted_file = file + '.enc'
+    
+    # Write the encrypted data to the new file
+    with open(encrypted_file, 'wb') as f:
+        f.write(encoded_data)
+    
+    # Delete the original file if requested
     if delete:
         os.remove(file)
-
-    return key
+    
+    # Return the secret key (base64 encoded for easier handling)
+    return base64.b64encode(key).decode('utf-8')
 
 class AuthenticationFailed(Exception):
     pass
