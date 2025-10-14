@@ -1181,7 +1181,6 @@ def render_pep440(pieces):
     # 1: no tags. git_describe was just HEX. 0+untagged.DISTANCE.gHEX[.dirty]
 
     if pieces["closest-tag"]:
-        rendered = pieces["closest-tag"]
         if pieces["distance"] or pieces["dirty"]:
             rendered += plus_or_dot(pieces)
             rendered += "%d.g%s" % (pieces["distance"], pieces["short"])
